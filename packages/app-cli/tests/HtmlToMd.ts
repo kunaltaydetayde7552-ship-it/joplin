@@ -193,8 +193,24 @@ describe('HtmlToMd', () => {
 		const secondSave = htmlToMd.parse(reopened.html);
 
 		expect(reopened.html.match(/<ul/g)).toHaveLength(2);
-		expect(reopened.html.match(/joplin-checklist/g)).toHaveLength(1);
+		expect(reopened.html.match(/class="joplin-checklist"/g)).toHaveLength(1);
 		expect(secondSave).toBe(firstSave);
+	});
+
+	it('should preserve plain bullets in a mixed checklist list after reopening', async () => {
+		const markdown = '- [ ] passport\n- charger\n- [x] tickets\n- snacks';
+		const reopened = await new MdToHtml().render(markdown, null, {
+			bodyOnly: true,
+			plugins: { checkbox: { checkboxRenderingType: 2 } },
+		});
+
+		expect(reopened.html.match(/joplin-checklist-item/g)).toHaveLength(2);
+		expect(new HtmlToMd().parse(reopened.html)).toBe(markdown);
+	});
+
+	it('should preserve legacy marker-free checklist HTML', () => {
+		const html = '<ul class="joplin-checklist"><li>Legacy task</li><li class="checked">Done task</li></ul>';
+		expect(new HtmlToMd().parse(html)).toBe('- [ ] Legacy task\n- [x] Done task');
 	});
 
 });

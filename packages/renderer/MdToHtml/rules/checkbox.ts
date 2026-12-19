@@ -198,6 +198,7 @@ function checkboxPlugin(markdownIt: MarkdownIt, options: RuleOptions) {
 
 					const listClass = currentList.attrGet('class') || '';
 					if (listClass.indexOf('joplin-') < 0) currentList.attrSet('class', (`${listClass} joplin-checklist`).trim());
+					currentListItem.attrSet('class', (`${currentListItem.attrGet('class') || ''} joplin-checklist-item`).trim());
 
 					if (checked) {
 						currentListItem.attrSet('class', (`${currentListItem.attrGet('class') || ''} checked`).trim());

@@ -302,7 +302,12 @@ const hasCheckboxInput = (listItem) => {
 const isChecklist = (node) => {
   if (!node || node.nodeName !== 'UL') return false;
   const firstItem = node.firstElementChild;
-  return !!firstItem && firstItem.nodeName === 'LI' && (!!joplinCheckboxInfo(firstItem) || hasCheckboxInput(firstItem));
+  const hasExplicitItem = Array.from(node.children).some((child) => (
+    child.nodeName === 'LI' && child.classList && child.classList.contains('joplin-checklist-item')
+  ));
+  return !!firstItem && firstItem.nodeName === 'LI' && (
+    !!joplinCheckboxInfo(firstItem) || hasCheckboxInput(firstItem) || hasExplicitItem
+  );
 };
 
 // A bullet list directly next to a checklist would be merged with it when the Markdown is
@@ -976,7 +981,13 @@ function joplinCheckboxInfo(liNode) {
   // in certain types of imported notes.
   const parentChecklist = findParent(liNode, 'class', 'joplin-checklist');
   const currentChecklist = liNode.classList.contains('joplin-checklist-item');
-  if (parentChecklist || currentChecklist) {
+  // New renderer output marks only task items. A mixed list can therefore keep
+  // plain bullets as plain bullets while still retaining the legacy parent-only
+  // checklist behavior for imported HTML that has no per-item markers.
+  const hasExplicitItems = parentChecklist && Array.from(parentChecklist.children).some((child) => (
+    child.nodeName === 'LI' && child.classList && child.classList.contains('joplin-checklist-item')
+  ));
+  if (currentChecklist || (parentChecklist && !hasExplicitItems)) {
     return {
       checked: !!liNode.classList && liNode.classList.contains('checked'),
       renderingType: 2,
