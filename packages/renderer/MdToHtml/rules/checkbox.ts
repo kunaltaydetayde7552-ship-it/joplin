@@ -202,6 +202,11 @@ function checkboxPlugin(markdownIt: MarkdownIt, options: RuleOptions) {
 					if (checked) {
 						currentListItem.attrSet('class', (`${currentListItem.attrGet('class') || ''} checked`).trim());
 					}
+
+					// A type-2 checklist can contain ordinary bullets. Mark only the
+					// items that originated as Markdown tasks so HtmlToMd can preserve
+					// that distinction when the note is reopened.
+					currentListItem.attrSet('class', (`${currentListItem.attrGet('class') || ''} joplin-checklist-item`).trim());
 				}
 
 				currentList.attrSet('data-is-checklist', '1');

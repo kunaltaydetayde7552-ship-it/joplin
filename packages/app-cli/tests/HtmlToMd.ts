@@ -197,4 +197,17 @@ describe('HtmlToMd', () => {
 		expect(secondSave).toBe(firstSave);
 	});
 
+	it('should preserve plain bullets inside a mixed type-2 checklist', async () => {
+		const htmlToMd = new HtmlToMd();
+		const markdown = '- [ ] Task\n- Bullet\n- [x] Done\n- Plain';
+
+		const reopened = await new MdToHtml().render(markdown, null, {
+			bodyOnly: true,
+			plugins: { checkbox: { checkboxRenderingType: 2 } },
+		});
+
+		expect(reopened.html.match(/joplin-checklist-item/g)).toHaveLength(2);
+		expect(htmlToMd.parse(reopened.html)).toBe(markdown);
+	});
+
 });

@@ -976,7 +976,13 @@ function joplinCheckboxInfo(liNode) {
   // in certain types of imported notes.
   const parentChecklist = findParent(liNode, 'class', 'joplin-checklist');
   const currentChecklist = liNode.classList.contains('joplin-checklist-item');
-  if (parentChecklist || currentChecklist) {
+  // New type-2 rendering marks task items individually because a checklist UL
+  // may also contain ordinary bullets. Keep treating marker-free checklist
+  // HTML as a checklist for backwards compatibility with older notes/imports.
+  const hasExplicitItems = parentChecklist && Array.from(parentChecklist.children).some(child =>
+    child.classList.contains('joplin-checklist-item'),
+  );
+  if (currentChecklist || (parentChecklist && !hasExplicitItems)) {
     return {
       checked: !!liNode.classList && liNode.classList.contains('checked'),
       renderingType: 2,
